@@ -1,0 +1,41 @@
+/* Menu bar: translucent, 24px tall, small text, no Activities pill. */
+#panel.macshell-panel {
+    background-color: rgba(30, 30, 30, 0.55);
+    height: 26px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+#panel.macshell-panel .panel-button {
+    border-radius: 5px;
+    margin: 2px 1px;
+    padding: 0 8px;
+    -natural-hpadding: 8px;
+    -minimum-hpadding: 6px;
+}
+#panel.macshell-panel .panel-button:hover,
+#panel.macshell-panel .panel-button:active,
+#panel.macshell-panel .panel-button:focus {
+    background-color: rgba(255, 255, 255, 0.18);
+}
+.macshell-app-name { font-weight: 700; }
+.macshell-logo { icon-size: 16px; }
+
+/* Dock (ubuntu-dock): floating glass shelf with rounded corners. */
+.macshell #dashtodockContainer #dash,
+.macshell #dashtodockContainer .dash-background,
+.macshell #dashtodockContainer #dash .dash-background {
+    background-color: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 22px;
+    padding: 4px 6px;
+    margin: 6px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.macshell #dashtodockContainer .app-well-app .overview-icon {
+    border-radius: 12px;
+    padding: 4px;
+}
+.macshell #dashtodockContainer .app-well-app:hover .overview-icon {
+    background-color: rgba(255, 255, 255, 0.12);
+}
