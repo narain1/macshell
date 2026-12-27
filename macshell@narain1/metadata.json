@@ -2,7 +2,13 @@
   "uuid": "macshell@narain1",
   "name": "MacShell",
   "description": "macOS-style menu bar and floating dock for GNOME Shell.",
-  "shell-version": ["50"],
+  "shell-version": [
+    "50"
+  ],
   "url": "https://github.com/narain1/macshell",
-  "version": 1
+  "version": 2,
+  "session-modes": [
+    "user",
+    "unlock-dialog"
+  ]
 }

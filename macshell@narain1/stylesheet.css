@@ -86,3 +86,86 @@
     font-size: 12px;
     background-color: rgba(40, 40, 42, 0.85);
 }
+
+/* ---------- Lock screen (macOS style) ---------- */
+.unlock-dialog-clock { spacing: 0; }
+.unlock-dialog-clock .unlock-dialog-clock-time {
+    font-size: 108px;
+    font-weight: 700;
+    letter-spacing: -2px;
+    color: rgba(255, 255, 255, 0.92);
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.25);
+}
+.unlock-dialog-clock .unlock-dialog-clock-date {
+    font-size: 22px;
+    font-weight: 600;
+    color: rgba(255, 255, 255, 0.85);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.3);
+}
+.unlock-dialog-clock .unlock-dialog-clock-hint { color: rgba(255, 255, 255, 0.7); }
+.unlock-dialog .user-widget-label {
+    font-size: 17px;
+    font-weight: 600;
+    color: white;
+}
+.unlock-dialog .user-icon {
+    border-radius: 999px;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+}
+.unlock-dialog .login-dialog-prompt-entry {
+    min-width: 200px;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background-color: rgba(255, 255, 255, 0.22);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    color: white;
+    text-align: center;
+    box-shadow: none;
+}
+.unlock-dialog .login-dialog-prompt-entry:focus {
+    border-color: rgba(255, 255, 255, 0.6);
+    box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+.unlock-dialog .login-dialog-prompt-label { color: rgba(255, 255, 255, 0.8); font-size: 13px; }
+.unlock-dialog .login-dialog-message { color: rgba(255, 255, 255, 0.8); }
+.unlock-dialog .login-dialog-button {
+    background-color: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+    color: white;
+}
+
+/* Lock screen: transparent menu bar. */
+#panel.macshell-panel.unlock-screen,
+#panel.macshell-panel.login-screen {
+    background-color: transparent;
+    box-shadow: none;
+}
+
+/* ---------- Spotlight ---------- */
+.macshell-spotlight {
+    background-color: rgba(40, 40, 44, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 18px;
+    padding: 10px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+}
+.macshell-spotlight-row { spacing: 10px; padding: 4px 8px; }
+.macshell-spotlight-icon { icon-size: 22px; color: rgba(255, 255, 255, 0.6); }
+.macshell-spotlight-entry {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+    font-size: 24px;
+    color: white;
+    padding: 4px 0;
+}
+.macshell-spotlight-list { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.macshell-spotlight-item {
+    spacing: 12px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 15px;
+    color: white;
+}
+.macshell-spotlight-item.selected { background-color: #0a60ff; }
+.macshell-spotlight-app-icon { icon-size: 28px; }

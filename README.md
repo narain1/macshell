@@ -9,6 +9,15 @@ GNOME's compositor (Mutter) does not allow layer-shell panels, so instead of shi
 - Window buttons on the left (close, minimize, maximize).
 - Floating translucent rounded dock (styles Ubuntu Dock).
 
+- Spotlight-style launcher (menu bar magnifier): type to filter apps, arrows and Enter to launch, Esc to close.
+- macOS-style lock screen: large clock, round avatar, pill password field, transparent menu bar.
+
+## Develop with screenshots
+    touch ~/.config/macshell/dev        # enables the org.macshell.Dev D-Bus API (off by default)
+    dev/run-nested.sh &                 # isolated headless GNOME Shell with the extension loaded
+    dev/shot.sh /tmp/out.png            # screenshot of the nested session
+The nested session uses a throwaway settings keyfile, so your real session is untouched.
+
 ## Install
     ./install.sh
     # log out/in on Wayland, then:

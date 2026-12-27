@@ -4,10 +4,16 @@ import GLib from 'gi://GLib';
 import Gio from 'gi://Gio';
 import Shell from 'gi://Shell';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {Spotlight} from './spotlight.js';
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import * as PanelMenu from 'resource:///org/gnome/shell/ui/panelMenu.js';
 import * as PopupMenu from 'resource:///org/gnome/shell/ui/popupMenu.js';
 
+const DEV_FLAG = GLib.build_filenamev([GLib.get_user_config_dir(), 'macshell', 'dev']);
+const DEV_XML = `<node><interface name="org.macshell.Dev">
+  <method name="Screenshot"><arg type="s" direction="in" name="path"/><arg type="b" direction="out" name="ok"/></method>
+  <method name="Eval"><arg type="s" direction="in" name="code"/><arg type="s" direction="out" name="result"/></method>
+</interface></node>`;
 const WM_PREFS = 'org.gnome.desktop.wm.preferences';
 
 export default class MacShell extends Extension {
@@ -21,9 +27,20 @@ export default class MacShell extends Extension {
         this._buildSearchButton();
         this._tweakSettings();
         Main.panel.add_style_class_name('macshell-panel');
+        this._startDevBus();
+        this._modeId = Main.sessionMode.connect('updated', () => this._syncLockMode());
+        this._syncLockMode();
+    }
+
+    // The lock screen has no app menu, like macOS.
+    _syncLockMode() {
+        const locked = Main.sessionMode.currentMode === 'unlock-dialog';
+        for (const b of [this._sysMenu, this._appButton, this._searchButton])
+            if (b) b.visible = !locked;
     }
 
     disable() {
+        this._stopDevBus();
         Main.panel.remove_style_class_name('macshell-panel');
         this._sysMenu?.destroy();
         this._sysMenu = null;
@@ -39,6 +56,10 @@ export default class MacShell extends Extension {
         this._restoreSettings();
         this._searchButton?.destroy();
         this._searchButton = null;
+        this._spotlight?.destroy();
+        this._spotlight = null;
+        if (this._modeId) Main.sessionMode.disconnect(this._modeId);
+        this._modeId = null;
         this._saved = null;
     }
 
@@ -137,13 +158,14 @@ export default class MacShell extends Extension {
 
     // Spotlight-style search entry in the menu bar.
     _buildSearchButton() {
+        this._spotlight = new Spotlight();
         const btn = new PanelMenu.Button(0.0, 'MacShell Search', true);
         btn.add_child(new St.Icon({
             icon_name: 'system-search-symbolic',
             style_class: 'system-status-icon',
         }));
         btn.connect('button-press-event', () => {
-            Main.overview.toggle();
+            this._spotlight.toggle();
             return Clutter.EVENT_STOP;
         });
         this._searchButton = btn;
@@ -165,6 +187,9 @@ export default class MacShell extends Extension {
                 'show-battery-percentage': false,
             }],
             ['org.gnome.shell.extensions.dash-to-dock', {
+                'dock-position': 'BOTTOM',
+                'dock-fixed': false,
+                'extend-height': false,
                 'dash-max-icon-size': 56,
                 'background-opacity': 0.25,
                 'running-indicator-style': 'DOTS',
@@ -196,5 +221,49 @@ export default class MacShell extends Extension {
         for (const [gs, old] of this._schemaSaved ?? [])
             for (const [k, v] of Object.entries(old)) gs.set_value(k, v);
         this._schemaSaved = null;
+    }
+
+    // Dev-only D-Bus API (org.macshell.Dev), enabled by touching ~/.config/macshell/dev.
+    _startDevBus() {
+        if (!GLib.file_test(DEV_FLAG, GLib.FileTest.EXISTS)) return;
+        globalThis.macshell = {Main, spotlight: () => this._spotlight, ext: this, St, Clutter, GLib, Gio, Shell};
+        this._dev = Gio.DBusExportedObject.wrapJSObject(DEV_XML, this);
+        this._dev.export(Gio.DBus.session, '/org/macshell/Dev');
+        this._devName = Gio.DBus.session.own_name('org.macshell.Dev',
+            Gio.BusNameOwnerFlags.REPLACE, null, null);
+    }
+
+    _stopDevBus() {
+        if (this._devName) Gio.DBus.session.unown_name(this._devName);
+        this._devName = 0;
+        this._dev?.unexport();
+        this._dev = null;
+        delete globalThis.macshell;
+    }
+
+    async ScreenshotAsync([path], invocation) {
+        try {
+            const shooter = new Shell.Screenshot();
+            const [content] = await shooter.screenshot_stage_to_content();
+            const stream = Gio.MemoryOutputStream.new_resizable();
+            await Shell.Screenshot.composite_to_stream(
+                content.get_texture(), 0, 0, -1, -1, 1, null, 0, 0, 1, stream);
+            stream.close(null);
+            const bytes = stream.steal_as_bytes();
+            Gio.File.new_for_path(path).replace_contents(
+                bytes.get_data(), null, false, Gio.FileCreateFlags.NONE, null);
+            invocation.return_value(new GLib.Variant('(b)', [true]));
+        } catch (e) {
+            invocation.return_dbus_error('org.macshell.Error', String(e));
+        }
+    }
+
+    EvalAsync([code], invocation) {
+        try {
+            const r = (0, eval)(code);
+            invocation.return_value(new GLib.Variant('(s)', [String(r)]));
+        } catch (e) {
+            invocation.return_value(new GLib.Variant('(s)', ['ERR ' + e]));
+        }
     }
 }
