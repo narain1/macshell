@@ -1,41 +1,88 @@
-/* Menu bar: translucent, 24px tall, small text, no Activities pill. */
+/* ---------- Menu bar ---------- */
 #panel.macshell-panel {
-    background-color: rgba(30, 30, 30, 0.55);
-    height: 26px;
+    background-color: rgba(20, 20, 22, 0.40);
+    height: 24px;
     font-size: 13px;
     font-weight: 500;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.08);
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
 }
 #panel.macshell-panel .panel-button {
     border-radius: 5px;
-    margin: 2px 1px;
-    padding: 0 8px;
-    -natural-hpadding: 8px;
-    -minimum-hpadding: 6px;
+    margin: 2px 0;
+    padding: 0 9px;
+    -natural-hpadding: 9px;
+    -minimum-hpadding: 7px;
+    border: none;
+    background-color: transparent;
 }
 #panel.macshell-panel .panel-button:hover,
 #panel.macshell-panel .panel-button:active,
-#panel.macshell-panel .panel-button:focus {
-    background-color: rgba(255, 255, 255, 0.18);
+#panel.macshell-panel .panel-button:focus,
+#panel.macshell-panel .panel-button:checked {
+    background-color: rgba(255, 255, 255, 0.20);
+    box-shadow: none;
 }
+#panel.macshell-panel .system-status-icon { icon-size: 15px; }
+#panel.macshell-panel .panel-status-indicators-box { spacing: 6px; }
 .macshell-app-name { font-weight: 700; }
 .macshell-logo { icon-size: 16px; }
 
-/* Dock (ubuntu-dock): floating glass shelf with rounded corners. */
-.macshell #dashtodockContainer #dash,
-.macshell #dashtodockContainer .dash-background,
-.macshell #dashtodockContainer #dash .dash-background {
-    background-color: rgba(255, 255, 255, 0.22);
-    border: 1px solid rgba(255, 255, 255, 0.28);
-    border-radius: 22px;
-    padding: 4px 6px;
-    margin: 6px;
-    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+/* Menus: rounded, translucent, like macOS menus. */
+.popup-menu-boxpointer .popup-menu-content,
+.popup-menu-content {
+    border-radius: 10px;
 }
-.macshell #dashtodockContainer .app-well-app .overview-icon {
-    border-radius: 12px;
-    padding: 4px;
+.popup-menu-item { border-radius: 5px; margin: 0 4px; }
+.popup-menu-item:hover, .popup-menu-item:focus, .popup-menu-item:active {
+    background-color: #0a60ff;
+    color: white;
 }
-.macshell #dashtodockContainer .app-well-app:hover .overview-icon {
-    background-color: rgba(255, 255, 255, 0.12);
+
+/* ---------- Dock ---------- */
+/* Only .dash-background draws the shelf; #dash stays invisible (no double border). */
+#dashtodockContainer #dash {
+    background-color: transparent;
+    border: none;
+    box-shadow: none;
+}
+#dashtodockContainer #dash .dash-background {
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    border-radius: 24px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+}
+#dashtodockContainer.bottom #dash #dashtodockDashContainer { padding: 7px 9px; }
+#dashtodockContainer #dash .dash-item-container .app-well-app .overview-icon,
+#dashtodockContainer #dash .dash-item-container .show-apps .overview-icon {
+    border-radius: 14px;
+    padding: 5px;
+    background-color: transparent;
+}
+/* macOS has no highlight box behind the focused app: only the dot. */
+#dashtodockContainer #dash .dash-item-container .app-well-app.focused .overview-icon,
+#dashtodockContainer #dash .dash-item-container .app-well-app.running .overview-icon {
+    background-color: transparent;
+}
+#dashtodockContainer #dash .dash-item-container .app-well-app:hover .overview-icon,
+#dashtodockContainer #dash .dash-item-container .show-apps:hover .overview-icon {
+    background-color: rgba(255, 255, 255, 0.10);
+}
+#dashtodockContainer #dash .dash-separator {
+    background-color: rgba(255, 255, 255, 0.35);
+    width: 1px;
+    margin: 6px 6px;
+}
+/* Running indicator: small white dot. */
+.app-well-app-running-dot {
+    background-color: rgba(255, 255, 255, 0.85);
+    width: 4px;
+    height: 4px;
+    border-radius: 2px;
+    margin-bottom: 1px;
+}
+.dash-label {
+    border-radius: 7px;
+    padding: 3px 10px;
+    font-size: 12px;
+    background-color: rgba(40, 40, 42, 0.85);
 }

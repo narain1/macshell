@@ -18,6 +18,8 @@ export default class MacShell extends Extension {
         this._moveClockRight();
         this._styleDock();
         this._windowButtonsLeft();
+        this._buildSearchButton();
+        this._tweakSettings();
         Main.panel.add_style_class_name('macshell-panel');
     }
 
@@ -34,6 +36,9 @@ export default class MacShell extends Extension {
         this._restoreClock();
         this._unstyleDock();
         this._restoreButtons();
+        this._restoreSettings();
+        this._searchButton?.destroy();
+        this._searchButton = null;
         this._saved = null;
     }
 
@@ -128,5 +133,68 @@ export default class MacShell extends Extension {
     _restoreButtons() {
         this._wm?.set_string('button-layout', this._saved.layout);
         this._wm = null;
+    }
+
+    // Spotlight-style search entry in the menu bar.
+    _buildSearchButton() {
+        const btn = new PanelMenu.Button(0.0, 'MacShell Search', true);
+        btn.add_child(new St.Icon({
+            icon_name: 'system-search-symbolic',
+            style_class: 'system-status-icon',
+        }));
+        btn.connect('button-press-event', () => {
+            Main.overview.toggle();
+            return Clutter.EVENT_STOP;
+        });
+        this._searchButton = btn;
+        Main.panel.addToStatusArea('macshell-search', btn, 0, 'right');
+        // Keep the clock as the right-most item.
+        if (this._clockBox) {
+            Main.panel._rightBox.remove_child(this._clockBox);
+            Main.panel._rightBox.add_child(this._clockBox);
+        }
+    }
+
+    // Settings that make the clock and dock behave like macOS. Restored on disable.
+    _tweakSettings() {
+        const defs = [
+            ['org.gnome.desktop.interface', {
+                'clock-show-weekday': true,
+                'clock-show-date': true,
+                'clock-show-seconds': false,
+                'show-battery-percentage': false,
+            }],
+            ['org.gnome.shell.extensions.dash-to-dock', {
+                'dash-max-icon-size': 56,
+                'background-opacity': 0.25,
+                'running-indicator-style': 'DOTS',
+                'show-trash': true,
+                'click-action': 'focus-or-previews',
+            }],
+        ];
+        this._schemaSaved = [];
+        const src = Gio.SettingsSchemaSource.get_default();
+        for (const [schema, kv] of defs) {
+            if (!src.lookup(schema, true)) continue;
+            const gs = new Gio.Settings({schema_id: schema});
+            const old = {};
+            for (const [k, v] of Object.entries(kv)) {
+                if (!gs.settings_schema.has_key(k)) continue;
+                old[k] = gs.get_value(k);
+                const t = old[k].get_type_string();
+                const gv = t === 'b' ? GLib.Variant.new_boolean(v)
+                    : t === 'd' ? GLib.Variant.new_double(v)
+                    : t === 'i' ? GLib.Variant.new_int32(v)
+                    : GLib.Variant.new_string(String(v));
+                gs.set_value(k, gv);
+            }
+            this._schemaSaved.push([gs, old]);
+        }
+    }
+
+    _restoreSettings() {
+        for (const [gs, old] of this._schemaSaved ?? [])
+            for (const [k, v] of Object.entries(old)) gs.set_value(k, v);
+        this._schemaSaved = null;
     }
 }
